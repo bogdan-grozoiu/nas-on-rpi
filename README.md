@@ -44,7 +44,7 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
 
 ## Configure the backup on the UNAS
 
-1. In the UniFi network, allow the UNAS to reach the Pi on **TCP 445**. Once the Pi moves next to the UNAS this is probably already allowed.
+1. The UNAS must reach the Pi on **TCP 445**. Verified 2026-12-03: the current UniFi firewall already allows 192.168.5.6 → 192.168.3.37.
 2. Get the SMB password (it stays on the Pi and is never stored in git):
    ```sh
    ssh <pi> 'sudo cat /root/unas-backup-smb-password'
@@ -55,6 +55,9 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
    - Server: the Pi's IP, Share: `unas-backup`, User: `unasbackup`, Password: the value from step 2
    - Backup Mode: **Update from Source**: new and changed files are copied, and files deleted on the UNAS **stay** on the Pi. This suits a last-resort copy. Don't use "Mirror Source", which also deletes on the Pi.
    - **Schedule**: tick it and choose e.g. nightly
+
+   The UNAS creates one folder per task under `/srv/backup/data`, e.g. `NL - FL0 - INT - UNAS_OFFSITE - UNAS to RPi/`.
+   First run measured at ~111 MiB/s (gigabit line rate), so roughly 2.5 h per TiB.
 
    With "Update from Source", the Pi only ever grows, so check free space now and then (see Checks).
    Files that change on the UNAS are overwritten on the Pi; older versions only exist in the UNAS snapshots.
