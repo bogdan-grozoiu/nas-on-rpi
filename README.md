@@ -57,7 +57,7 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
    - Backup Mode: **Update from Source**: new and changed files are copied, and files deleted on the UNAS **stay** on the Pi. This suits a last-resort copy. Don't use "Mirror Source", which also deletes on the Pi.
    - **Schedule**: tick it and choose e.g. nightly
 
-   The UNAS creates one folder per task under `/srv/backup/data`, e.g. `NL - FL0 - INT - UNAS_OFFSITE - UNAS to RPi/`.
+   The UNAS creates one folder per task under `/srv/backup/data`, e.g. `NL - FL0 - INT - UNAS_FL2 - UNAS to RPi/`.
    First run measured at ~111 MiB/s (gigabit line rate), so roughly 2.5 h per TiB.
 
    With "Update from Source", the Pi only ever grows, so check free space now and then (see Checks).
@@ -85,6 +85,7 @@ ssh <pi> 'sudo smartctl -d sat -H /dev/sda'
 - The backup disk is mounted at `/srv/backup` after a reboot, SMART health PASSED, and the first backup's folder is intact (4.9 GiB used).
 - The disk must be powered on **before** the Pi boots: the fstab entry is `nofail`, so a disk switched on later is not mounted until a reboot (or `sudo mount /srv/backup`). Samba refuses the share while `/srv/backup/data` is missing, so nothing is written to the SD card.
 - The UNAS backup task points at 192.168.5.5; **Connect** succeeded on 2026-12-03. The move is complete.
+- The share holds one task folder, `NL - FL0 - INT - UNAS_FL2 - UNAS to RPi` (`pve_images`, 4.8 GiB). The old test folder `..._OFFSITE - UNAS to RPi` was deleted on 2026-12-03 after its files were checksum-matched against the FL2 copy.
 
 ## Open decisions
 
