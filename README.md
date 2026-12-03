@@ -45,7 +45,7 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
 
 ## Configure the backup on the UNAS
 
-1. The UNAS must reach the Pi on **TCP 445**. Verified 2026-12-03 at the Pi's old address (192.168.3.37). At the new address 192.168.5.5 the Pi is on the UNAS's subnet, so no firewall rule should be needed; the task's **Connect** confirms it.
+1. The UNAS must reach the Pi on **TCP 445**. Verified 2026-12-03 at the Pi's old address (192.168.3.37). At the new address 192.168.5.5 the Pi is on the UNAS's subnet, so no firewall rule is needed: the task's **Connect** succeeded on 2026-12-03.
 2. Get the SMB password (it stays on the Pi and is never stored in git):
    ```sh
    ssh <pi> 'sudo cat /root/backupwriter-smb-password'
@@ -84,9 +84,7 @@ ssh <pi> 'sudo smartctl -d sat -H /dev/sda'
 - The Pi is moved to its rack location. New IP: **192.168.5.5/29**, same subnet as the UNAS (192.168.5.6). Checked 2026-12-03: SSH works, `NL-FL2-INT-RPi.local` resolves to it, smbd is active, TCP 445 is open.
 - The backup disk is mounted at `/srv/backup` after a reboot, SMART health PASSED, and the first backup's folder is intact (4.9 GiB used).
 - The disk must be powered on **before** the Pi boots: the fstab entry is `nofail`, so a disk switched on later is not mounted until a reboot (or `sudo mount /srv/backup`). Samba refuses the share while `/srv/backup/data` is missing, so nothing is written to the SD card.
-
-To finish the move:
-1. UNAS backup task → change **IP Address / Domain** to 192.168.5.5 → **Connect**. Required, otherwise the next scheduled run fails.
+- The UNAS backup task points at 192.168.5.5; **Connect** succeeded on 2026-12-03. The move is complete.
 
 ## Open decisions
 
