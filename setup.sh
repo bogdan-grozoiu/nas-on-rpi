@@ -30,9 +30,9 @@ ensure_smb_user() {
     echo "$pw" > "$pwfile"
   fi
 }
-ensure_smb_user unasbackup     # the UNAS writes backups as this account
+ensure_smb_user backupwriter   # the UNAS writes backups as this account
 ensure_smb_user backupreader   # read-only access for browsing/restoring
-chown unasbackup:unasbackup /srv/backup/data
+chown backupwriter:backupwriter /srv/backup/data
 chmod 750 /srv/backup/data
 
 # Config files
