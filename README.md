@@ -16,7 +16,7 @@ UNAS ──(UniFi Drive backup task, SMB push)──▶ Pi: \\<pi>\unas-backup �
 
 | Item | Value |
 |---|---|
-| Board | Raspberry Pi 4 Model B, 4 GB, Debian 12 (bookworm), hostname `NL-FL2-INT-RPi` (pretty name `NL - FL2 - INT - RPi`), mDNS `NL-FL2-INT-RPi.local` |
+| Board | Raspberry Pi 4 Model B, 4 GB, Debian 12 (bookworm), hostname `NL-FL2-INT-RPi` (pretty name `NL - FL2 - INT - RPi`), mDNS `NL-FL2-INT-RPi.local`, IP 192.168.5.5/29 (same subnet as the UNAS) |
 | Backup disk | Seagate ST3000DM008 3 TB (2.7 TiB) over USB (ASM1153), btrfs, label `backup`, mounted at `/srv/backup` |
 
 ## Files
@@ -45,7 +45,7 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
 
 ## Configure the backup on the UNAS
 
-1. The UNAS must reach the Pi on **TCP 445**. Verified 2026-12-03 at the Pi's old address (192.168.3.37); check it again after the move.
+1. The UNAS must reach the Pi on **TCP 445**. Verified 2026-12-03 at the Pi's old address (192.168.3.37). At the new address 192.168.5.5 the Pi is on the UNAS's subnet, so no firewall rule should be needed; the task's **Connect** confirms it.
 2. Get the SMB password (it stays on the Pi and is never stored in git):
    ```sh
    ssh <pi> 'sudo cat /root/backupwriter-smb-password'
@@ -81,13 +81,12 @@ ssh <pi> 'sudo smartctl -d sat -H /dev/sda'
 ## Status (2026-12-03)
 
 - Working end to end at the old address 192.168.3.37: an Off-Site Backup task (Update from Source, one share) backed up `pve_images` (5 files, 4.8 GiB) at ~111 MiB/s.
-- The Pi is **shut down** to be moved to its rack location. Its **IP will change** (new IP not known yet).
+- The Pi is moved to its rack location. New IP: **192.168.5.5/29**, same subnet as the UNAS (192.168.5.6). Checked 2026-12-03: SSH works, `NL-FL2-INT-RPi.local` resolves to it, smbd is active, TCP 445 is open.
+- The backup disk is mounted at `/srv/backup` after a reboot, SMART health PASSED, and the first backup's folder is intact (4.9 GiB used).
+- The disk must be powered on **before** the Pi boots: the fstab entry is `nofail`, so a disk switched on later is not mounted until a reboot (or `sudo mount /srv/backup`). Samba refuses the share while `/srv/backup/data` is missing, so nothing is written to the SD card.
 
-After the move:
-1. Check the Pi is up and the disk is mounted: `ssh <new-ip> 'hostname; findmnt /srv/backup; systemctl is-active smbd'`
-2. UNAS backup task → change **IP Address / Domain** to the new IP → **Connect**. Required, otherwise the next scheduled run fails.
-3. If the Pi is not on the same network as the UNAS, make sure the firewall allows UNAS → Pi on TCP 445.
-4. Record the new IP here.
+To finish the move:
+1. UNAS backup task → change **IP Address / Domain** to 192.168.5.5 → **Connect**. Required, otherwise the next scheduled run fails.
 
 ## Open decisions
 
