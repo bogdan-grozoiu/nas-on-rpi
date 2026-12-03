@@ -16,10 +16,8 @@ if ! grep -q "UUID=$uuid" /etc/fstab; then
 fi
 mountpoint -q /srv/backup || mount /srv/backup
 
-# Layout: data (written by the UNAS over SMB) and snapshots (read-only history)
+# Data written by the UNAS over SMB
 [[ -d /srv/backup/data ]] || btrfs subvolume create /srv/backup/data
-mkdir -p /srv/backup/snapshots
-chmod 700 /srv/backup/snapshots
 
 # Service account the UNAS logs in as
 id unasbackup &>/dev/null || useradd --system --no-create-home --shell /usr/sbin/nologin unasbackup
@@ -34,12 +32,8 @@ fi
 
 # Config files
 install -m 644 pi/etc/samba/smb.conf /etc/samba/smb.conf
-install -m 755 pi/usr/local/sbin/backup-snapshot /usr/local/sbin/backup-snapshot
-install -m 644 pi/etc/systemd/system/backup-snapshot.service pi/etc/systemd/system/backup-snapshot.timer /etc/systemd/system/
 testparm -s >/dev/null
 
-systemctl daemon-reload
 systemctl disable --now nmbd 2>/dev/null || true
 systemctl enable smbd
 systemctl restart smbd
-systemctl enable --now backup-snapshot.timer
