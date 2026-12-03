@@ -7,6 +7,14 @@ cd "$(dirname "$0")"
 
 apt-get install -y -qq samba btrfs-progs smartmontools parted
 
+# Hostname, following the UNAS convention ("NL - FL0 - INT - UNAS" / NL-FL0-INT-UNAS)
+if [[ $(hostnamectl --pretty) != "NL - FL2 - INT - RPi" || $(hostname) != NL-FL2-INT-RPi ]]; then
+  hostnamectl set-hostname --static NL-FL2-INT-RPi
+  hostnamectl set-hostname --pretty "NL - FL2 - INT - RPi"
+  sed -i 's/^127\.0\.1\.1\s.*/127.0.1.1\tNL-FL2-INT-RPi/' /etc/hosts
+  systemctl restart avahi-daemon   # Avahi reads the hostname only at start
+fi
+
 # Mount the backup disk
 uuid=$(blkid -L backup | xargs blkid -s UUID -o value)
 mkdir -p /srv/backup

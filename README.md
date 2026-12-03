@@ -16,7 +16,7 @@ UNAS ──(UniFi Drive backup task, SMB push)──▶ Pi: \\<pi>\unas-backup �
 
 | Item | Value |
 |---|---|
-| Board | Raspberry Pi 4 Model B, 4 GB, Debian 12 (bookworm), hostname `raspberrypod` |
+| Board | Raspberry Pi 4 Model B, 4 GB, Debian 12 (bookworm), hostname `NL-FL2-INT-RPi` (pretty name `NL - FL2 - INT - RPi`), mDNS `NL-FL2-INT-RPi.local` |
 | Backup disk | Seagate ST3000DM008 3 TB (2.7 TiB) over USB (ASM1153), btrfs, label `backup`, mounted at `/srv/backup` |
 
 ## Files
