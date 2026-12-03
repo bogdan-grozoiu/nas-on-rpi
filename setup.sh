@@ -19,16 +19,21 @@ mountpoint -q /srv/backup || mount /srv/backup
 # Data written by the UNAS over SMB
 [[ -d /srv/backup/data ]] || btrfs subvolume create /srv/backup/data
 
-# Service account the UNAS logs in as
-id unasbackup &>/dev/null || useradd --system --no-create-home --shell /usr/sbin/nologin unasbackup
+# SMB accounts (no shell login). The generated password is kept in /root/<user>-smb-password.
+ensure_smb_user() {
+  local user=$1 pwfile=/root/$1-smb-password pw
+  id "$user" &>/dev/null || useradd --system --no-create-home --shell /usr/sbin/nologin "$user"
+  if ! pdbedit -L | grep -q "^$user:"; then
+    pw=$(openssl rand -base64 24)
+    printf '%s\n%s\n' "$pw" "$pw" | smbpasswd -s -a "$user"
+    install -m 600 /dev/null "$pwfile"
+    echo "$pw" > "$pwfile"
+  fi
+}
+ensure_smb_user unasbackup     # the UNAS writes backups as this account
+ensure_smb_user backupreader   # read-only access for browsing/restoring
 chown unasbackup:unasbackup /srv/backup/data
 chmod 750 /srv/backup/data
-if ! pdbedit -L | grep -q '^unasbackup:'; then
-  pw=$(openssl rand -base64 24)
-  printf '%s\n%s\n' "$pw" "$pw" | smbpasswd -s -a unasbackup
-  install -m 600 /dev/null /root/unas-backup-smb-password
-  echo "$pw" > /root/unas-backup-smb-password
-fi
 
 # Config files
 install -m 644 pi/etc/samba/smb.conf /etc/samba/smb.conf

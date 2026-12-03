@@ -9,7 +9,7 @@ UNAS ──(UniFi Drive backup task, SMB push)──▶ Pi: \\<pi>\unas-backup �
 ```
 
 - The **UNAS starts the backup** and writes it to an SMB share on the Pi. The Pi never connects to the UNAS.
-- The share `unas-backup` accepts only the `unasbackup` account. Guests and other users are refused.
+- The share `unas-backup` accepts two accounts: `unasbackup` (read/write, used by the UNAS) and `backupreader` (**read-only**, for browsing and restores). Guests and other users are refused.
 - The Pi is the **last-resort copy** for data recovery. It takes **no snapshots**: snapshots and versioning are the UNAS's job. The Pi only stores what the UNAS pushes.
 
 ## Hardware
@@ -24,7 +24,7 @@ UNAS ──(UniFi Drive backup task, SMB push)──▶ Pi: \\<pi>\unas-backup �
 | Path | Purpose |
 |---|---|
 | `format-disk.sh` | One-time, **destructive**: erase the disk and create the btrfs filesystem |
-| `setup.sh` | Idempotent setup on the Pi: packages, fstab, `data` subvolume, `unasbackup` user, Samba |
+| `setup.sh` | Idempotent setup on the Pi: packages, fstab, `data` subvolume, `unasbackup` + `backupreader` accounts, Samba |
 | `deploy.sh` | From a workstation: copy the repo to the Pi and run `setup.sh` |
 | `pi/etc/samba/smb.conf` | Samba config (one share, `unas-backup`) |
 
@@ -47,7 +47,7 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
 1. The UNAS must reach the Pi on **TCP 445**. Verified 2026-12-03: the current UniFi firewall already allows 192.168.5.6 → 192.168.3.37.
 2. Get the SMB password (it stays on the Pi and is never stored in git):
    ```sh
-   ssh <pi> 'sudo cat /root/unas-backup-smb-password'
+   ssh <pi> 'sudo cat /root/unasbackup-smb-password'
    ```
 3. In UniFi Drive, create a backup task of type **Off-Site Backup**:
    - Source: **Select Data to Back Up**: the shares to back up (must fit in **2.7 TiB**; the UNAS currently holds ~5.0 TiB in total)
@@ -64,7 +64,10 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
 
 ## Restore
 
-- The copy is at `/srv/backup/data` (owned by `unasbackup`, so read it with `sudo`).
+- **From Finder:** Go → Connect to Server → `smb://<pi>/unas-backup`, user `backupreader`, password from
+  `ssh <pi> 'sudo cat /root/backupreader-smb-password'`. The share is hidden from network browsing, so type its name.
+  `backupreader` is read-only: any write or delete is refused.
+- On the Pi itself, the copy is at `/srv/backup/data` (owned by `unasbackup`, so read it with `sudo`).
 - To copy something back to a workstation: `ssh <pi> 'sudo tar -C /srv/backup/data -cf - <path>' | tar -xf -`
 
 ## Checks
@@ -77,5 +80,4 @@ ssh <pi> 'sudo smartctl -d sat -H /dev/sda'
 ## Open decisions
 
 - **Which UNAS shares to back up.** Postponed. The disk is 2.7 TiB and the UNAS uses ~5.0 TiB.
-- **Serving the backup back over the network** (e.g. a read-only SMB share for browsing from Finder). Not set up yet.
 - **Samba is not restricted by IP** (`hosts allow`), because the Pi is moving subnets. Once the addresses are final, consider limiting it to the UNAS's IP.
