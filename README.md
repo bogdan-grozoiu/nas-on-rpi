@@ -33,7 +33,8 @@ UNAS ──(UniFi Drive backup task, SMB push)──▶ Pi: \\<pi>\unas-backup �
 Edit files in this repo, then run:
 
 ```sh
-./deploy.sh 192.168.3.37   # or the Pi's new address after it moves next to the UNAS
+./deploy.sh                 # defaults to NL-FL2-INT-RPi.local
+./deploy.sh <pi-ip>         # if mDNS doesn't resolve
 ```
 
 New disk (one time, erases it):
@@ -44,7 +45,7 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
 
 ## Configure the backup on the UNAS
 
-1. The UNAS must reach the Pi on **TCP 445**. Verified 2026-12-03: the current UniFi firewall already allows 192.168.5.6 → 192.168.3.37.
+1. The UNAS must reach the Pi on **TCP 445**. Verified 2026-12-03 at the Pi's old address (192.168.3.37); check it again after the move.
 2. Get the SMB password (it stays on the Pi and is never stored in git):
    ```sh
    ssh <pi> 'sudo cat /root/backupwriter-smb-password'
@@ -76,6 +77,17 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
 ssh <pi> 'df -h /srv/backup; sudo btrfs filesystem usage /srv/backup | head -8'
 ssh <pi> 'sudo smartctl -d sat -H /dev/sda'
 ```
+
+## Status (2026-12-03)
+
+- Working end to end at the old address 192.168.3.37: an Off-Site Backup task (Update from Source, one share) backed up `pve_images` (5 files, 4.8 GiB) at ~111 MiB/s.
+- The Pi is **shut down** to be moved to its rack location. Its **IP will change** (new IP not known yet).
+
+After the move:
+1. Check the Pi is up and the disk is mounted: `ssh <new-ip> 'hostname; findmnt /srv/backup; systemctl is-active smbd'`
+2. UNAS backup task → change **IP Address / Domain** to the new IP → **Connect**. Required, otherwise the next scheduled run fails.
+3. If the Pi is not on the same network as the UNAS, make sure the firewall allows UNAS → Pi on TCP 445.
+4. Record the new IP here.
 
 ## Open decisions
 
