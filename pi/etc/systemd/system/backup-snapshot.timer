@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily snapshot of the UNAS backup
+
+[Timer]
+# Schedule the UNAS backup task to finish before this time.
+OnCalendar=*-*-* 07:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

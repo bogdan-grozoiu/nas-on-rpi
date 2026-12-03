@@ -1,0 +1,7 @@
+[Unit]
+Description=Snapshot the UNAS backup and prune old snapshots
+RequiresMountsFor=/srv/backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/backup-snapshot
