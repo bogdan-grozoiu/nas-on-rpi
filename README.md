@@ -49,13 +49,15 @@ ssh <pi> 'sudo bash nas-on-rpi/format-disk.sh /dev/disk/by-id/ata-<model>_<seria
    ```sh
    ssh <pi> 'sudo cat /root/unas-backup-smb-password'
    ```
-3. In UniFi Drive: **Backup → Create backup task → SMB/CIFS server** (exact UI labels not verified)
-   - Server: the Pi's IP
-   - Share: `unas-backup`
-   - User: `unasbackup`
-   - Password: the value from step 2
-   - Source: the shares to back up (must fit in **2.7 TiB**; the UNAS currently holds ~5.0 TiB in total)
-   - Schedule: as you like (e.g. nightly)
+3. In UniFi Drive, create a backup task of type **Off-Site Backup**:
+   - Source: **Select Data to Back Up**: the shares to back up (must fit in **2.7 TiB**; the UNAS currently holds ~5.0 TiB in total)
+   - Destination → Server Type: **CIFS/SMB Server** (not "Remote NAS", which is for another UniFi NAS)
+   - Server: the Pi's IP, Share: `unas-backup`, User: `unasbackup`, Password: the value from step 2
+   - Backup Mode: **Update from Source**: new and changed files are copied, and files deleted on the UNAS **stay** on the Pi. This suits a last-resort copy. Don't use "Mirror Source", which also deletes on the Pi.
+   - **Schedule**: tick it and choose e.g. nightly
+
+   With "Update from Source", the Pi only ever grows, so check free space now and then (see Checks).
+   Files that change on the UNAS are overwritten on the Pi; older versions only exist in the UNAS snapshots.
 
 ## Restore
 
